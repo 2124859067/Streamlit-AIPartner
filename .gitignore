@@ -1,0 +1,5 @@
+#密钥环境文件，绝对不要提交到GitHub
+.env
+__pycache__/
+.venv/
+*.pyc
