@@ -1,0 +1,2 @@
+# Streamlit-AIPartner
+使用Streamlit创建一个AI智能伴侣，可以设置她的性格、名称并可以创建和删除不同性格的伴侣
