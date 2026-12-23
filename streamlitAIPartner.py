@@ -58,12 +58,34 @@ if user_input:#字符串会自动转化为布尔值，如果字符串非空则�
         model="deepseek-flash",
         messages=st.session_state.messages1,
         #流式输出，逐字输出内容
-        stream=False,
+        stream=True,
+        extra_body={"thinking": {"type": "disabled"}}#关闭思考模式，回答更快
     )
     #模型的回复内容赋给ai_response变量
-    ai_response = response.choices[0].message.content
-    st.chat_message("assistant").write(ai_response)
+    #ai_response = response.choices[0].message.content #非流式输出的结果
+    #st.chat_message("assistant").write(ai_response)
     #print(f"模型给出的回答：  {ai_response}")
+
+    # #输出大模型返回的流式输出的结果
+    # """"choices": [
+    #     {
+    #         "index": 0,
+    #         "delta": {
+    #             "content": "我可以",
+    #             "reasoning_content": null
+    #         },
+    #         "logprobs": null,
+    #         "finish_reason": null
+    #     }
+    # ]"""
+    stream_messages=st.empty()#创建一个空的组件用于展示大模型的返回结果
+    stream_data= ""
+    for data in response:
+        if data.choices[0].delta.content is not None:
+            content=data.choices[0].delta.content
+            stream_data+=content
+            stream_messages.chat_message("assistant").write(stream_data)
+
     #保存大模型返回的信息
-    st.session_state.messages1.append({"role": "assistant", "content": ai_response}) #将模型回复加入messages1列表中
+    st.session_state.messages1.append({"role": "assistant", "content": stream_data}) #将模型回复加入messages1列表中
     print(f"-------->{st.session_state.messages1}")
